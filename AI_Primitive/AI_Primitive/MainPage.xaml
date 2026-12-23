@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:ai="clr-namespace:Syncfusion.Maui.AIAssistView;assembly=Syncfusion.Maui.AIAssistView"
+            xmlns:popup="clr-namespace:Syncfusion.Maui.Popup;assembly=Syncfusion.Maui.Popup"
+            xmlns:vm="clr-namespace:AI_Primitive"
+            x:Class="AI_Primitive.MainPage" Title="Travel Planner">
+    <ContentPage.BindingContext>
+        <vm:TravelPlannerViewModel />
+    </ContentPage.BindingContext>
+
+    <Grid ColumnDefinitions="Auto,*">
+        <ai:SfConversationView
+                            WidthRequest="280"
+                            DrawerWidth="280"
+                            ConversationItemsSource="{Binding Conversations}"
+                            Agents="{Binding Agents}"
+                            ConversationEmptyView="No trips yet"
+                            ConversationItemSelectedCommand="{Binding OpenCommand}"
+                            ConversationItemDeletedCommand="{Binding DeleteCommand}"
+                            NewChatModeSelectedCommand="{Binding NewChatCommand}"
+                            AgentItemSelectedCommand="{Binding AgentCommand}" />
+
+        <Grid Grid.Column="1" Padding="12" RowSpacing="8" RowDefinitions="Auto,*,Auto,Auto,Auto">
+            <HorizontalStackLayout Spacing="16">
+                <ai:SfAgentSelector Agents="{Binding Agents}" SelectedAgent="{Binding SelectedAgent}" />
+                <ai:SfModelPicker Models="{Binding Models}" SelectedModel="{Binding SelectedModel}" />
+                <ai:SfContextUsageIndicator Usage="{Binding Usage}" />
+            </HorizontalStackLayout>
+
+            <ScrollView x:Name="scroller" Grid.Row="1">
+                <VerticalStackLayout Spacing="12" MaximumWidthRequest="760">
+                    <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Messages}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="10">
+                                    <VerticalStackLayout>
+                                        <Label Text="{Binding Author}" FontAttributes="Bold" />
+                                        <Label Text="{Binding Text}" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <ai:SfCitationViewer x:Name="chip" Sources="{Binding Sources}" HorizontalOptions="Start"
+                        Clicked="OnSourceClicked" Closed="OnSourcesClosed" />
+                    <ai:AssistAgentActivityContainerView x:Name="activity" />
+                    <ContentView x:Name="toolHost" />
+                    <ai:SfAgentTrace x:Name="trace" HeightRequest="460" Title="Planning run" ShowContent="True" IsVisible="False" />
+                </VerticalStackLayout>
+            </ScrollView>
+
+            <Border x:Name="approvalPanel"
+                    Grid.Row="2"
+                    IsVisible="False"
+                    Padding="12"
+                    MaximumWidthRequest="760"
+                    HorizontalOptions="Fill"
+                    VerticalOptions="Start">
+
+                <VerticalStackLayout Spacing="8">
+                    <Label x:Name="approvalTitle" FontAttributes="Bold" />
+                    <Label x:Name="approvalDetails" LineBreakMode="WordWrap" />
+
+                    <!-- Approval Card: automatically adjusts its height -->
+                    <ContentView x:Name="approvalHost"
+                                 HorizontalOptions="Fill"
+                                 VerticalOptions="Start" />
+
+                    <HorizontalStackLayout Spacing="12"  HorizontalOptions="End">
+                        <Button Text="Deny" Clicked="OnDeny" />
+                        <Button Text="Approve" Clicked="OnApprove" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Grid.Row="3" Text="{Binding Status}" FontSize="12" />
+            <ai:SfPromptInputView Grid.Row="4" Placeholder="Plan 3 days in Kyoto" MaxLines="4"
+                                    ShowSpeechToTextButton="False" ShowActionButtons="False"
+                                    IsGeneratingResponse="{Binding IsGenerating}"
+                                    SendPromptCommand="{Binding SendCommand}" StopRespondingCommand="{Binding StopCommand}"
+                                    PromptInputCommandItemsSource="{Binding Commands}" PromptTopicItemsSource="{Binding Topics}">
+                <ai:SfPromptInputView.PromptAutoSuggestionOverlay>
+                    <ai:PromptAutoSuggestionOverlay AutoSuggestions="{Binding Suggestions}" />
+                </ai:SfPromptInputView.PromptAutoSuggestionOverlay>
+            </ai:SfPromptInputView>
+        </Grid>
+
+        <popup:SfPopup x:Name="popup" ShowHeader="False" ShowFooter="False" WidthRequest="320" HeightRequest="360">
+            <popup:SfPopup.ContentTemplate>
+                <DataTemplate>
+                    <ContentView Content="{Binding SourcePreviewView, Source={x:Reference chip}}" />
+                </DataTemplate>
+            </popup:SfPopup.ContentTemplate>
+        </popup:SfPopup>
+    </Grid>
+</ContentPage>
+
